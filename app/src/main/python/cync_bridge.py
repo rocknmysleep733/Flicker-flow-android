@@ -9,7 +9,7 @@ _loop = None
 _session = _auth = _api = _selected = None
 _devices = {}
 _pattern_task = _pattern_stop = None
-_pattern_config = {"pattern":"candle","intensity":62,"speed":55,"variation":45}
+_pattern_config = {"pattern":"candle","brightness":100,"intensity":62,"speed":55,"variation":45}
 _original_brightness = 60
 _status = {"connected":False,"device":None,"message":"Not connected","command_latency_ms":None}
 _latency_samples = []
@@ -154,7 +154,9 @@ async def _pattern_loop():
         while not _pattern_stop.is_set():
             cfg=dict(_pattern_config)
             command_started=time.monotonic()
-            await _selected.set_brightness(_sample(cfg,time.monotonic()-started))
+            master=max(1,min(100,int(cfg.get("brightness",100))))
+            output=max(1,min(100,round(_sample(cfg,time.monotonic()-started)*master/100)))
+            await _selected.set_brightness(output)
             _latency_samples.append((time.monotonic()-command_started)*1000)
             del _latency_samples[:-10]
             _status["command_latency_ms"]=round(sum(_latency_samples)/len(_latency_samples))
