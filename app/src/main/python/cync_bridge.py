@@ -161,7 +161,8 @@ async def _pattern_loop():
             del _latency_samples[:-10]
             _status["command_latency_ms"]=round(sum(_latency_samples)/len(_latency_samples))
             speed=max(0,min(100,int(cfg.get("speed",55))))
-            await asyncio.sleep(0.28+(100-speed)*0.006)
+            # Three-times faster response curve; Cync network latency still limits real output rate.
+            await asyncio.sleep((0.28+(100-speed)*0.006)/3.0)
     finally:
         if _selected:
             try: await _selected.set_brightness(max(1,min(100,int(_original_brightness or 60))))
